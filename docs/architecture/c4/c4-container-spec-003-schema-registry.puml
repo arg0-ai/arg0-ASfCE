@@ -1,0 +1,163 @@
+@startuml c4-container-spec-003-schema-registry
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+' =============================================================================
+'  c4-theme.puml — house style for C4 diagrams
+'
+'  Palette source: intent/architural-style-color-pallet.jpg — an architectural
+'  floor-plan ramp, 6 hue groups x 4 tints. Hex values below are transcribed
+'  from that sheet's RGB columns, which is the authoritative reading (the HEX
+'  column is lower-resolution in the scan).
+'
+'  Include AFTER the C4-PlantUML include, BEFORE any element:
+'    !include <C4 include>
+'    !include <path>/c4-theme.puml
+'
+'  Why one ink colour works everywhere: every tint in this palette is light
+'  (luminance 0.26-0.95), so a single dark ink clears WCAG AA on all of them.
+'  #E068B5 is the worst case at ~4.6:1 and still passes. Do not introduce white
+'  text — it fails on every swatch here.
+' =============================================================================
+
+' ------------------------------------------------------------ raw palette ---
+' Tint I = primary (the thing in scope) . II = supporting . III = boundary fill
+' IV = wash/background. Groups carry meaning; see references/palette.md.
+
+!$G1_I   = "#98ACE5"
+!$G1_II  = "#B6CDEF"
+!$G1_III = "#C5E1FF"
+!$G1_IV  = "#E6F7FF"
+!$G1_B   = "#4A5F9E"
+
+!$G2_I   = "#66C6C1"
+!$G2_II  = "#9EDDD1"
+!$G2_III = "#CAEADF"
+!$G2_IV  = "#E9FFF7"
+!$G2_B   = "#2E7F7B"
+
+!$G3_I   = "#FFDF5A"
+!$G3_II  = "#FFE885"
+!$G3_III = "#FFF4C7"
+!$G3_IV  = "#FFFBEB"
+!$G3_B   = "#B38F00"
+
+!$G4_I   = "#F28D79"
+!$G4_II  = "#F2AA9C"
+!$G4_III = "#F9D9C7"
+!$G4_IV  = "#FFEED4"
+!$G4_B   = "#A8442F"
+
+!$G5_I   = "#E068B5"
+!$G5_II  = "#E086C0"
+!$G5_III = "#EFB1D0"
+!$G5_IV  = "#FCDEDE"
+!$G5_B   = "#93326E"
+
+!$G6_I   = "#C2C3C8"
+!$G6_II  = "#E7E7E7"
+!$G6_B   = "#6E7075"
+
+!$INK    = "#1A2233"
+!$INK_MUTED = "#4A5468"
+
+' -------------------------------------------------- base C4 notation --------
+' Roles, per the semantic-by-role mapping:
+'   G1 blue    in-scope system, containers, components
+'   G2 teal    data stores and persistence
+'   G3 yellow  queues, events, integration
+'   G4 coral   external systems and third parties
+'   G5 magenta governance, security, identity
+'   G6 grey    infrastructure and deployment nodes
+
+' NOTE — C4-PlantUML accepts exactly ten element style names. There is no
+' "container_db" or "system_queue": the Db and Queue macros change an element's
+' SHAPE, not its colour, and they inherit the base type's palette. Passing an
+' invented name here fails SILENTLY — no error, the element just stays the base
+' colour. That is why data stores and queues must carry a $tags= value instead
+' (see the tag rule below); it is the only way to colour them.
+
+UpdateElementStyle("person",             $bgColor=$G1_II, $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_person",    $bgColor=$G4_II, $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("system",             $bgColor=$G1_I,  $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_system",    $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("container",          $bgColor=$G1_I,  $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_container", $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("component",          $bgColor=$G1_II, $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_component", $bgColor=$G4_II, $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("node",               $bgColor=$G6_II, $fontColor=$INK, $borderColor=$G6_B)
+UpdateElementStyle("boundary",           $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G6_B)
+
+' Boundaries use their own procedure and their own three names.
+UpdateBoundaryStyle("enterprise", $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G6_B)
+UpdateBoundaryStyle("system",     $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G1_B)
+UpdateBoundaryStyle("container",  $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G1_B)
+
+' --------------------------------------------------------- semantic tags ----
+' TAG RULE — every ...Db() element takes $tags="datastore" and every ...Queue()
+' element takes $tags="integration". Without the tag they render in the base
+' blue and the palette's meaning collapses. Beyond that, reach for a tag when an
+' element's role differs from what its C4 type implies — e.g. a Container that
+' is really a security control. Tags carry legendText so the diagram key that
+' c4model.com requires explains itself.
+
+AddElementTag("datastore",  $bgColor=$G2_I,  $fontColor=$INK, $borderColor=$G2_B, $legendText="Data store / persistence")
+AddElementTag("integration",$bgColor=$G3_I,  $fontColor=$INK, $borderColor=$G3_B, $legendText="Queue, event or integration surface")
+AddElementTag("external",   $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B, $legendText="External system or third party")
+AddElementTag("governance", $bgColor=$G5_I,  $fontColor=$INK, $borderColor=$G5_B, $legendText="Governance, security or identity")
+AddElementTag("infra",      $bgColor=$G6_I,  $fontColor=$INK, $borderColor=$G6_B, $legendText="Infrastructure / deployment")
+AddElementTag("deprecated", $bgColor=$G6_II, $fontColor=$INK_MUTED, $borderColor=$G6_B, $borderStyle=DashedLine(), $legendText="Deprecated / being retired")
+AddElementTag("planned",    $bgColor=$G1_IV, $fontColor=$INK_MUTED, $borderColor=$G1_B, $borderStyle=DashedLine(), $legendText="Planned / not yet built")
+' "planned" means not yet — "excluded" means never, by decision. Do not reach
+' for planned when the architecture deliberately refuses the integration: that
+' turns a standing constraint into a backlog item and misstates the design.
+AddElementTag("excluded",   $bgColor=$G6_II, $fontColor=$INK_MUTED, $borderColor=$G6_B, $borderStyle=DottedLine(), $legendText="Deliberately not integrated - a decision, not a gap")
+
+' ---------------------------------------------------- relationship tags -----
+AddRelTag("async",    $textColor=$INK_MUTED, $lineColor=$G3_B, $lineStyle=DashedLine(), $legendText="Asynchronous / event-driven")
+AddRelTag("sync",     $textColor=$INK_MUTED, $lineColor=$G1_B, $legendText="Synchronous request/response")
+AddRelTag("data",     $textColor=$INK_MUTED, $lineColor=$G2_B, $legendText="Bulk or batch data movement")
+AddRelTag("govern",   $textColor=$G5_B,      $lineColor=$G5_B, $lineStyle=DottedLine(), $legendText="Policy / governance control")
+AddRelTag("external", $textColor=$INK_MUTED, $lineColor=$G4_B, $legendText="Crosses the system boundary")
+
+' -------------------------------------------------------------- canvas ------
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor $INK
+skinparam ArrowFontColor $INK_MUTED
+skinparam nodesep 12
+skinparam ranksep 45
+
+title Container diagram for SPEC-003: schema registry and artifact identity
+
+System_Ext(agents, "Agent runtimes and scripts", "Python and TypeScript producers and consumers of durable records. Sessions are never canonical state.", $tags="external")
+System_Ext(github, "GitHub and GitHub Actions", "Runs validate_schemas.py --check in CI.", $tags="external")
+
+System_Boundary(private_cp, "Private control plane (gitignored local root)") {
+  ContainerDb(cas, "Private CAS and storage bindings", "Local files (researcher/artifacts/private/)", "Digest-verified blobs and StorageBinding metadata. Written by same-filesystem temp file, fsync, atomic no-clobber link, directory fsync. Classification is a high-water mark.", $tags="datastore")
+}
+
+System_Boundary(spec003, "SPEC-003 Schema registry and artifact identity") {
+  Container(schema_cli, "Schema validation CLI", "Python 3 (validate_schemas.py, schema_contract.py)", "SchemaRegistry.load meta-validates schemas, verifies file digests and builds offline Draft 2020-12 validators. Canonicalizes with jcs-rfc8785-integer-v1 and mints typed UUIDv7 identifiers. Modes: check, write, json.", $tags="governance")
+  Container(artifact_lib, "Artifact store and freezer", "Python 3 module (artifact_store.py)", "LocalArtifactStore put, get, head, verify, materialize; CandidateFreezer freezes candidates under an editable-surface policy; FakeCapabilityProvider issues one-use grants. Denies unknown kinds and unavailable bodies.")
+  Container(migrate_cli, "Legacy migration CLI", "Python 3 (migrate_legacy.py)", "--dry-run proposes deterministic envelopes without editing sources. Pure, idempotent, non-in-place, collision-aware; conflicting claimants are quarantined.")
+  Container(ts_contract, "TypeScript schema contract", "Node.js, TypeScript 5.9, Ajv 8 (researcher/schemas/typescript/)", "Runtime-neutral second implementation of the registry contract, so non-Python runtimes resolve the same schemas.")
+  ContainerDb(registry_store, "Schema registry store", "JSON and JSON Schema (researcher/schemas/)", "registry.json pins each schema file digest, owner spec, lifecycle, compatibility rule, classifications and goldens. v1/ holds the registered schemas; fixtures/ holds goldens.", $tags="datastore")
+  ContainerDb(evidence, "Generated schema evidence", "JSON and Markdown (researcher/schemas/generated/)", "Conformance report, current-artifacts report, compatibility matrix and migration dry-run. Reads only an explicit Git-tracked source manifest.", $tags="datastore")
+  ContainerDb(legacy, "Legacy records", "JSONL and JSON (claims, mechanisms, run state, queue)", "Source records adapted by LegacyClaim, LegacyMechanism, LegacyRunState and LegacyQueueRecord. Never rewritten in place.", $tags="datastore")
+  Container(later_schemas, "Later owner-spec schemas", "Not yet built", "Events, work orders, commands, sources, context packages, evaluation observations, promotion records, execution environments and contribution packets. Registered by later specs.", $tags="planned")
+}
+
+Rel(github, schema_cli, "Runs --check", "validate.yml", $tags="govern")
+Rel(schema_cli, registry_store, "Loads and verifies digests of", "File I/O", $tags="govern")
+Rel(schema_cli, evidence, "Writes and compares", "File I/O", $tags="data")
+Rel(artifact_lib, schema_cli, "Validates bodies and typed IDs through", "In-process import")
+Rel(artifact_lib, cas, "Writes and reads digest-verified blobs in", "File I/O", $tags="data")
+Rel(migrate_cli, legacy, "Reads without editing", "File I/O", $tags="data")
+Rel(migrate_cli, schema_cli, "Validates proposed envelopes through", "In-process import")
+Rel(migrate_cli, evidence, "Writes dry-run report to", "File I/O", $tags="data")
+Rel(ts_contract, registry_store, "Loads schemas from", "File I/O", $tags="govern")
+Rel(agents, artifact_lib, "Stores and freezes candidates via", "Python API")
+Rel(agents, ts_contract, "Validates records via", "TypeScript API")
+Rel(later_schemas, registry_store, "Will register into", "Owner-spec PRs", $tags="govern")
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,203 @@
+@startuml c4-container-overall
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+' =============================================================================
+'  c4-theme.puml — house style for C4 diagrams
+'
+'  Palette source: intent/architural-style-color-pallet.jpg — an architectural
+'  floor-plan ramp, 6 hue groups x 4 tints. Hex values below are transcribed
+'  from that sheet's RGB columns, which is the authoritative reading (the HEX
+'  column is lower-resolution in the scan).
+'
+'  Include AFTER the C4-PlantUML include, BEFORE any element:
+'    !include <C4 include>
+'    !include <path>/c4-theme.puml
+'
+'  Why one ink colour works everywhere: every tint in this palette is light
+'  (luminance 0.26-0.95), so a single dark ink clears WCAG AA on all of them.
+'  #E068B5 is the worst case at ~4.6:1 and still passes. Do not introduce white
+'  text — it fails on every swatch here.
+' =============================================================================
+
+' ------------------------------------------------------------ raw palette ---
+' Tint I = primary (the thing in scope) . II = supporting . III = boundary fill
+' IV = wash/background. Groups carry meaning; see references/palette.md.
+
+!$G1_I   = "#98ACE5"
+!$G1_II  = "#B6CDEF"
+!$G1_III = "#C5E1FF"
+!$G1_IV  = "#E6F7FF"
+!$G1_B   = "#4A5F9E"
+
+!$G2_I   = "#66C6C1"
+!$G2_II  = "#9EDDD1"
+!$G2_III = "#CAEADF"
+!$G2_IV  = "#E9FFF7"
+!$G2_B   = "#2E7F7B"
+
+!$G3_I   = "#FFDF5A"
+!$G3_II  = "#FFE885"
+!$G3_III = "#FFF4C7"
+!$G3_IV  = "#FFFBEB"
+!$G3_B   = "#B38F00"
+
+!$G4_I   = "#F28D79"
+!$G4_II  = "#F2AA9C"
+!$G4_III = "#F9D9C7"
+!$G4_IV  = "#FFEED4"
+!$G4_B   = "#A8442F"
+
+!$G5_I   = "#E068B5"
+!$G5_II  = "#E086C0"
+!$G5_III = "#EFB1D0"
+!$G5_IV  = "#FCDEDE"
+!$G5_B   = "#93326E"
+
+!$G6_I   = "#C2C3C8"
+!$G6_II  = "#E7E7E7"
+!$G6_B   = "#6E7075"
+
+!$INK    = "#1A2233"
+!$INK_MUTED = "#4A5468"
+
+' -------------------------------------------------- base C4 notation --------
+' Roles, per the semantic-by-role mapping:
+'   G1 blue    in-scope system, containers, components
+'   G2 teal    data stores and persistence
+'   G3 yellow  queues, events, integration
+'   G4 coral   external systems and third parties
+'   G5 magenta governance, security, identity
+'   G6 grey    infrastructure and deployment nodes
+
+' NOTE — C4-PlantUML accepts exactly ten element style names. There is no
+' "container_db" or "system_queue": the Db and Queue macros change an element's
+' SHAPE, not its colour, and they inherit the base type's palette. Passing an
+' invented name here fails SILENTLY — no error, the element just stays the base
+' colour. That is why data stores and queues must carry a $tags= value instead
+' (see the tag rule below); it is the only way to colour them.
+
+UpdateElementStyle("person",             $bgColor=$G1_II, $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_person",    $bgColor=$G4_II, $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("system",             $bgColor=$G1_I,  $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_system",    $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("container",          $bgColor=$G1_I,  $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_container", $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("component",          $bgColor=$G1_II, $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_component", $bgColor=$G4_II, $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("node",               $bgColor=$G6_II, $fontColor=$INK, $borderColor=$G6_B)
+UpdateElementStyle("boundary",           $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G6_B)
+
+' Boundaries use their own procedure and their own three names.
+UpdateBoundaryStyle("enterprise", $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G6_B)
+UpdateBoundaryStyle("system",     $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G1_B)
+UpdateBoundaryStyle("container",  $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G1_B)
+
+' --------------------------------------------------------- semantic tags ----
+' TAG RULE — every ...Db() element takes $tags="datastore" and every ...Queue()
+' element takes $tags="integration". Without the tag they render in the base
+' blue and the palette's meaning collapses. Beyond that, reach for a tag when an
+' element's role differs from what its C4 type implies — e.g. a Container that
+' is really a security control. Tags carry legendText so the diagram key that
+' c4model.com requires explains itself.
+
+AddElementTag("datastore",  $bgColor=$G2_I,  $fontColor=$INK, $borderColor=$G2_B, $legendText="Data store / persistence")
+AddElementTag("integration",$bgColor=$G3_I,  $fontColor=$INK, $borderColor=$G3_B, $legendText="Queue, event or integration surface")
+AddElementTag("external",   $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B, $legendText="External system or third party")
+AddElementTag("governance", $bgColor=$G5_I,  $fontColor=$INK, $borderColor=$G5_B, $legendText="Governance, security or identity")
+AddElementTag("infra",      $bgColor=$G6_I,  $fontColor=$INK, $borderColor=$G6_B, $legendText="Infrastructure / deployment")
+AddElementTag("deprecated", $bgColor=$G6_II, $fontColor=$INK_MUTED, $borderColor=$G6_B, $borderStyle=DashedLine(), $legendText="Deprecated / being retired")
+AddElementTag("planned",    $bgColor=$G1_IV, $fontColor=$INK_MUTED, $borderColor=$G1_B, $borderStyle=DashedLine(), $legendText="Planned / not yet built")
+' "planned" means not yet — "excluded" means never, by decision. Do not reach
+' for planned when the architecture deliberately refuses the integration: that
+' turns a standing constraint into a backlog item and misstates the design.
+AddElementTag("excluded",   $bgColor=$G6_II, $fontColor=$INK_MUTED, $borderColor=$G6_B, $borderStyle=DottedLine(), $legendText="Deliberately not integrated - a decision, not a gap")
+
+' ---------------------------------------------------- relationship tags -----
+AddRelTag("async",    $textColor=$INK_MUTED, $lineColor=$G3_B, $lineStyle=DashedLine(), $legendText="Asynchronous / event-driven")
+AddRelTag("sync",     $textColor=$INK_MUTED, $lineColor=$G1_B, $legendText="Synchronous request/response")
+AddRelTag("data",     $textColor=$INK_MUTED, $lineColor=$G2_B, $legendText="Bulk or batch data movement")
+AddRelTag("govern",   $textColor=$G5_B,      $lineColor=$G5_B, $lineStyle=DottedLine(), $legendText="Policy / governance control")
+AddRelTag("external", $textColor=$INK_MUTED, $lineColor=$G4_B, $legendText="Crosses the system boundary")
+
+' -------------------------------------------------------------- canvas ------
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor $INK
+skinparam ArrowFontColor $INK_MUTED
+skinparam nodesep 12
+skinparam ranksep 45
+
+title Container diagram for Agent Skills for Context Engineering (overall)
+
+Person_Ext(maint, "Human maintainer", "Sole merge and constitution authority. SPEC-000.")
+System_Ext(agents, "Automated agents", "Research, coding and review agents; open pull requests, never merge.", $tags="external")
+System_Ext(runtimes, "Agent runtimes", "Claude Code, Cursor, Codex and other Open Plugins tools that install the skills.", $tags="external")
+System_Ext(github, "GitHub, Actions and Pages", "Hosts the repository, runs validate.yml, and serves the prompt lab via deploy-prompt-lab.yml.", $tags="external")
+System_Ext(sources, "Public research sources", "HTTP pages retrieved by the loop (1.5 MB cap, 30 s timeout).", $tags="external")
+System_Ext(llm_apis, "Paid LLM judge APIs", "Never invoked by the continuous loop; out of scope until budget-gated.", $tags="excluded")
+System_Ext(cursor_sdk, "Cursor SDK agents", "Run router and effectiveness benchmarks on demand, outside CI and the loop.", $tags="external")
+System_Ext(launchd, "launchd", "macOS scheduler that triggers the loop jobs.", $tags="infra")
+
+System_Boundary(corpus, "Published corpus") {
+  ContainerDb(skills, "Skills corpus", "Markdown (skills/*/SKILL.md, references/, scripts/)", "Context and harness engineering skills; each under 500 lines with frontmatter and a Do-not-activate block.", $tags="datastore")
+  ContainerDb(manifests, "Plugin manifests", "JSON (.claude-plugin/, .plugin/, root SKILL.md)", "Single bundled plugin, one version across all three.", $tags="datastore")
+  Container(prompt_lab, "Long-horizon prompt lab", "Python 3 build script, vanilla JS static site (examples/long-horizon-prompt-lab/)", "Builds prompt data from the long-horizon-prompting skill and the claim index; deployed as a static site.")
+}
+
+System_Boundary(registries, "Researcher knowledge registries") {
+  ContainerDb(reg_store, "Mechanism, claim and corpus registries", "JSONL and JSON (researcher/mechanisms, claims, corpus)", "Mechanism registry and ledgers, claim provenance, corpus index and derived inventory. SPEC-001.", $tags="datastore")
+  ContainerDb(bench_fx, "Benchmark scenarios and goldens", "JSONL and Markdown (researcher/benchmarks/)", "Adversarial scenarios, router prompts, published router results and effectiveness tasks.", $tags="datastore")
+}
+
+System_Boundary(loop, "Researcher operating system") {
+  Container(research_cli, "Research loop CLI", "Python 3 (research_loop.py, validate_run.py)", "Advances run state: initialized, retrieved, evaluated, proposed, novelty_checked, validated, pr_ready, closed. Mechanism promotion needs a recorded reviewer.")
+  Container(loop_jobs, "Continuous loop jobs", "Python 3 stdlib (loop_discover.py, loop_step.py, loop_daily.py, loop_status.py)", "Discovers candidates, advances at most one run per step, enforces budgets and parks HUMAN_REVIEW and REJECT verdicts.")
+  ContainerDb(runtime_state, "Run and queue state", "JSON, JSONL, Markdown (researcher/runs, queue, reports)", "Per-run state and thread logs, queue and reports. Only the seed run is committed.", $tags="datastore")
+}
+
+System_Boundary(gates, "Deterministic gates (run in CI)") {
+  Container(gate_suite, "Repository gates", "Python 3 (validate_repo.py, build_inventory.py, validate_platform_compat.py, skill_health.py, check_activation_cases.py, run_benchmarks.py)", "Inventory, platform compatibility, content schemas, skill health, activation boundaries and benchmark composition. Ownership split in SPEC-001.")
+  Container(gov_val, "Governance validator CLI", "Python 3 (validate_governance.py)", "Checks the constitution and decides actor, action and resource. SPEC-000.", $tags="governance")
+  Container(export_cli, "Export CLI", "Python 3 (validate_export.py)", "plan, render and check for the allowlisted public projection. SPEC-002.", $tags="governance")
+  Container(schema_cli, "Schema validation CLI", "Python 3 (validate_schemas.py, migrate_legacy.py, artifact_store.py)", "Registry validation, typed identity, CAS store, candidate freeze and legacy migration. SPEC-003.", $tags="governance")
+  Container(ts_contract, "TypeScript schema contract", "Node.js, TypeScript, Ajv (researcher/schemas/typescript/)", "Runtime-neutral registry implementation. SPEC-003.")
+}
+
+System_Boundary(policy, "Policy and schema stores") {
+  ContainerDb(policy_store, "Constitution and export policy", "YAML and JSON Schema (governance/)", "constitution.yaml, export-policy.yaml, schemas, fixtures and the generated authority table.", $tags="datastore")
+  ContainerDb(registry_store, "Schema registry store", "JSON Schema (researcher/schemas/)", "registry.json, v1 schemas, goldens and generated evidence.", $tags="datastore")
+}
+
+System_Boundary(private_cp, "Private control plane (gitignored local roots)") {
+  ContainerDb(private_store, "Private exports, plans and CAS", "Local files (researcher/exports/private, researcher/artifacts/private)", "Private sources, source-bound plans, receipts, blobs and bindings. Never published in place.", $tags="datastore")
+}
+
+Rel(maint, github, "Reviews and merges pull requests on", "HTTPS", $tags="external")
+Rel(agents, github, "Opens proposal-branch pull requests on", "HTTPS", $tags="external")
+Rel(agents, gov_val, "Queries authority decisions through", "CLI", $tags="govern")
+Rel(agents, schema_cli, "Stores and freezes candidates via", "Python API")
+Rel(agents, research_cli, "Initializes and advances runs via", "CLI")
+Rel(runtimes, manifests, "Install the skills listed in", "Plugin install", $tags="external")
+Rel(manifests, skills, "Lists", "Relative paths", $tags="data")
+Rel(github, gates, "Runs on every pull request", "validate.yml", $tags="govern")
+Rel(github, prompt_lab, "Builds and deploys to Pages", "deploy-prompt-lab.yml", $tags="external")
+Rel(prompt_lab, skills, "Reads long-horizon-prompting from", "File I/O", $tags="data")
+Rel(launchd, loop_jobs, "Triggers on intervals", "Shell wrappers", $tags="async")
+Rel(loop_jobs, sources, "Retrieves pages from", "HTTP", $tags="external")
+Rel(loop_jobs, research_cli, "Advances runs through", "In-process import")
+Rel(research_cli, runtime_state, "Reads and writes run state in", "File I/O", $tags="data")
+Rel(loop_jobs, runtime_state, "Reads and writes queue and reports in", "File I/O", $tags="data")
+Rel(research_cli, reg_store, "Promotes reviewed mechanisms into", "File I/O", $tags="data")
+Rel(gate_suite, skills, "Validates", "File I/O", $tags="data")
+Rel(gate_suite, reg_store, "Validates and derives inventory from", "File I/O", $tags="data")
+Rel(gate_suite, bench_fx, "Executes scenarios from", "File I/O", $tags="data")
+Rel(gov_val, policy_store, "Reads constitution from", "File I/O", $tags="govern")
+Rel(export_cli, policy_store, "Loads allowlisted routes from", "File I/O", $tags="govern")
+Rel(export_cli, private_store, "Reads pinned sources and writes plans to", "File I/O", $tags="data")
+Rel(schema_cli, registry_store, "Loads and verifies digests of", "File I/O", $tags="govern")
+Rel(schema_cli, private_store, "Writes digest-verified blobs to", "File I/O", $tags="data")
+Rel(schema_cli, reg_store, "Adapts legacy records from", "File I/O", $tags="data")
+Rel(ts_contract, registry_store, "Loads schemas from", "File I/O", $tags="govern")
+Rel(cursor_sdk, bench_fx, "Produce published results into", "CURSOR_API_KEY, file I/O", $tags="external")
+
+SHOW_LEGEND()
+@enduml
