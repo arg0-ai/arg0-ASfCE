@@ -1,0 +1,164 @@
+@startuml c4-container-spec-001-inventory
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+' =============================================================================
+'  c4-theme.puml — house style for C4 diagrams
+'
+'  Palette source: intent/architural-style-color-pallet.jpg — an architectural
+'  floor-plan ramp, 6 hue groups x 4 tints. Hex values below are transcribed
+'  from that sheet's RGB columns, which is the authoritative reading (the HEX
+'  column is lower-resolution in the scan).
+'
+'  Include AFTER the C4-PlantUML include, BEFORE any element:
+'    !include <C4 include>
+'    !include <path>/c4-theme.puml
+'
+'  Why one ink colour works everywhere: every tint in this palette is light
+'  (luminance 0.26-0.95), so a single dark ink clears WCAG AA on all of them.
+'  #E068B5 is the worst case at ~4.6:1 and still passes. Do not introduce white
+'  text — it fails on every swatch here.
+' =============================================================================
+
+' ------------------------------------------------------------ raw palette ---
+' Tint I = primary (the thing in scope) . II = supporting . III = boundary fill
+' IV = wash/background. Groups carry meaning; see references/palette.md.
+
+!$G1_I   = "#98ACE5"
+!$G1_II  = "#B6CDEF"
+!$G1_III = "#C5E1FF"
+!$G1_IV  = "#E6F7FF"
+!$G1_B   = "#4A5F9E"
+
+!$G2_I   = "#66C6C1"
+!$G2_II  = "#9EDDD1"
+!$G2_III = "#CAEADF"
+!$G2_IV  = "#E9FFF7"
+!$G2_B   = "#2E7F7B"
+
+!$G3_I   = "#FFDF5A"
+!$G3_II  = "#FFE885"
+!$G3_III = "#FFF4C7"
+!$G3_IV  = "#FFFBEB"
+!$G3_B   = "#B38F00"
+
+!$G4_I   = "#F28D79"
+!$G4_II  = "#F2AA9C"
+!$G4_III = "#F9D9C7"
+!$G4_IV  = "#FFEED4"
+!$G4_B   = "#A8442F"
+
+!$G5_I   = "#E068B5"
+!$G5_II  = "#E086C0"
+!$G5_III = "#EFB1D0"
+!$G5_IV  = "#FCDEDE"
+!$G5_B   = "#93326E"
+
+!$G6_I   = "#C2C3C8"
+!$G6_II  = "#E7E7E7"
+!$G6_B   = "#6E7075"
+
+!$INK    = "#1A2233"
+!$INK_MUTED = "#4A5468"
+
+' -------------------------------------------------- base C4 notation --------
+' Roles, per the semantic-by-role mapping:
+'   G1 blue    in-scope system, containers, components
+'   G2 teal    data stores and persistence
+'   G3 yellow  queues, events, integration
+'   G4 coral   external systems and third parties
+'   G5 magenta governance, security, identity
+'   G6 grey    infrastructure and deployment nodes
+
+' NOTE — C4-PlantUML accepts exactly ten element style names. There is no
+' "container_db" or "system_queue": the Db and Queue macros change an element's
+' SHAPE, not its colour, and they inherit the base type's palette. Passing an
+' invented name here fails SILENTLY — no error, the element just stays the base
+' colour. That is why data stores and queues must carry a $tags= value instead
+' (see the tag rule below); it is the only way to colour them.
+
+UpdateElementStyle("person",             $bgColor=$G1_II, $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_person",    $bgColor=$G4_II, $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("system",             $bgColor=$G1_I,  $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_system",    $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("container",          $bgColor=$G1_I,  $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_container", $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("component",          $bgColor=$G1_II, $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_component", $bgColor=$G4_II, $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("node",               $bgColor=$G6_II, $fontColor=$INK, $borderColor=$G6_B)
+UpdateElementStyle("boundary",           $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G6_B)
+
+' Boundaries use their own procedure and their own three names.
+UpdateBoundaryStyle("enterprise", $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G6_B)
+UpdateBoundaryStyle("system",     $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G1_B)
+UpdateBoundaryStyle("container",  $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G1_B)
+
+' --------------------------------------------------------- semantic tags ----
+' TAG RULE — every ...Db() element takes $tags="datastore" and every ...Queue()
+' element takes $tags="integration". Without the tag they render in the base
+' blue and the palette's meaning collapses. Beyond that, reach for a tag when an
+' element's role differs from what its C4 type implies — e.g. a Container that
+' is really a security control. Tags carry legendText so the diagram key that
+' c4model.com requires explains itself.
+
+AddElementTag("datastore",  $bgColor=$G2_I,  $fontColor=$INK, $borderColor=$G2_B, $legendText="Data store / persistence")
+AddElementTag("integration",$bgColor=$G3_I,  $fontColor=$INK, $borderColor=$G3_B, $legendText="Queue, event or integration surface")
+AddElementTag("external",   $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B, $legendText="External system or third party")
+AddElementTag("governance", $bgColor=$G5_I,  $fontColor=$INK, $borderColor=$G5_B, $legendText="Governance, security or identity")
+AddElementTag("infra",      $bgColor=$G6_I,  $fontColor=$INK, $borderColor=$G6_B, $legendText="Infrastructure / deployment")
+AddElementTag("deprecated", $bgColor=$G6_II, $fontColor=$INK_MUTED, $borderColor=$G6_B, $borderStyle=DashedLine(), $legendText="Deprecated / being retired")
+AddElementTag("planned",    $bgColor=$G1_IV, $fontColor=$INK_MUTED, $borderColor=$G1_B, $borderStyle=DashedLine(), $legendText="Planned / not yet built")
+' "planned" means not yet — "excluded" means never, by decision. Do not reach
+' for planned when the architecture deliberately refuses the integration: that
+' turns a standing constraint into a backlog item and misstates the design.
+AddElementTag("excluded",   $bgColor=$G6_II, $fontColor=$INK_MUTED, $borderColor=$G6_B, $borderStyle=DottedLine(), $legendText="Deliberately not integrated - a decision, not a gap")
+
+' ---------------------------------------------------- relationship tags -----
+AddRelTag("async",    $textColor=$INK_MUTED, $lineColor=$G3_B, $lineStyle=DashedLine(), $legendText="Asynchronous / event-driven")
+AddRelTag("sync",     $textColor=$INK_MUTED, $lineColor=$G1_B, $legendText="Synchronous request/response")
+AddRelTag("data",     $textColor=$INK_MUTED, $lineColor=$G2_B, $legendText="Bulk or batch data movement")
+AddRelTag("govern",   $textColor=$G5_B,      $lineColor=$G5_B, $lineStyle=DottedLine(), $legendText="Policy / governance control")
+AddRelTag("external", $textColor=$INK_MUTED, $lineColor=$G4_B, $legendText="Crosses the system boundary")
+
+' -------------------------------------------------------------- canvas ------
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor $INK
+skinparam ArrowFontColor $INK_MUTED
+skinparam nodesep 12
+skinparam ranksep 45
+
+title Container diagram for SPEC-001: repository reconciliation and corpus inventory
+
+System_Ext(github, "GitHub and GitHub Actions", "Runs validate.yml on every pull request; gates run in workflow order.", $tags="external")
+System_Ext(runtimes, "Agent runtimes", "Claude Code, Cursor and Codex install the published skills through the plugin manifests.", $tags="external")
+
+System_Boundary(spec001, "SPEC-001 Reconciliation and inventory") {
+  Container(inv_builder, "Inventory builder CLI", "Python 3 (build_inventory.py)", "Derives counts, digests, references and compatibility from canonical files. check mode rejects findings and drift; write mode atomically replaces the view only when no finding is unresolved.")
+  ContainerDb(corpus_store, "Corpus index and inventory", "JSON (researcher/corpus/)", "index.json maps skills to scenarios, mechanisms and claims; inventory.json is the derived view; inventory.schema.json is the bootstrap public schema.", $tags="datastore")
+  ContainerDb(inv_summary, "Generated corpus summary", "Markdown (researcher/generated/)", "Live totals and compatibility status. Hand-written docs link here instead of copying counts.", $tags="datastore")
+  ContainerDb(canonical, "Canonical corpus inputs", "Markdown, JSON and JSONL", "skills/*/SKILL.md, marketplace and plugin manifests, mechanism registry and ledgers, claim index, activation fixtures, benchmark scenarios and goldens.", $tags="datastore")
+
+  Container(platform_val, "Platform validator", "Python 3 (validate_platform_compat.py)", "Owns Agent Skills syntax and Cursor, Claude and Codex install-layout compatibility.")
+  Container(repo_val, "Repository validator", "Python 3 (validate_repo.py)", "Owns content schemas, rubric math, source evaluations and committed run fixtures.")
+  Container(health, "Skill health scorer", "Python 3 (skill_health.py)", "Owns deterministic skill-body quality scoring.")
+  Container(activation, "Activation checker", "Python 3 (check_activation_cases.py)", "Owns deterministic skill-boundary smoke tests.")
+  Container(bench, "Benchmark harness", "Python 3 (run_benchmarks.py)", "Owns scenario execution and gate composition.")
+}
+
+Rel(github, inv_builder, "Runs --check before the strict validators", "validate.yml", $tags="govern")
+Rel(inv_builder, canonical, "Reads and digests", "File I/O", $tags="data")
+Rel(inv_builder, corpus_store, "Verifies and atomically replaces", "File I/O", $tags="data")
+Rel(inv_builder, inv_summary, "Verifies and atomically replaces", "File I/O", $tags="data")
+Rel(github, platform_val, "Runs", "validate.yml", $tags="govern")
+Rel(github, repo_val, "Runs", "validate.yml", $tags="govern")
+Rel(github, health, "Runs", "validate.yml", $tags="govern")
+Rel(github, activation, "Runs", "validate.yml", $tags="govern")
+Rel(github, bench, "Runs", "validate.yml", $tags="govern")
+Rel(platform_val, canonical, "Checks skill layout in", "File I/O", $tags="data")
+Rel(repo_val, canonical, "Validates content in", "File I/O", $tags="data")
+Rel(health, canonical, "Scores skill bodies in", "File I/O", $tags="data")
+Rel(activation, canonical, "Reads router fixtures from", "File I/O", $tags="data")
+Rel(bench, canonical, "Reads scenarios and goldens from", "File I/O", $tags="data")
+Rel(runtimes, canonical, "Install skills listed in manifests of", "Plugin install", $tags="external")
+
+SHOW_LEGEND()
+@enduml

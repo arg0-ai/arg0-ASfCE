@@ -1,0 +1,158 @@
+@startuml c4-container-spec-002-export-boundary
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+' =============================================================================
+'  c4-theme.puml — house style for C4 diagrams
+'
+'  Palette source: intent/architural-style-color-pallet.jpg — an architectural
+'  floor-plan ramp, 6 hue groups x 4 tints. Hex values below are transcribed
+'  from that sheet's RGB columns, which is the authoritative reading (the HEX
+'  column is lower-resolution in the scan).
+'
+'  Include AFTER the C4-PlantUML include, BEFORE any element:
+'    !include <C4 include>
+'    !include <path>/c4-theme.puml
+'
+'  Why one ink colour works everywhere: every tint in this palette is light
+'  (luminance 0.26-0.95), so a single dark ink clears WCAG AA on all of them.
+'  #E068B5 is the worst case at ~4.6:1 and still passes. Do not introduce white
+'  text — it fails on every swatch here.
+' =============================================================================
+
+' ------------------------------------------------------------ raw palette ---
+' Tint I = primary (the thing in scope) . II = supporting . III = boundary fill
+' IV = wash/background. Groups carry meaning; see references/palette.md.
+
+!$G1_I   = "#98ACE5"
+!$G1_II  = "#B6CDEF"
+!$G1_III = "#C5E1FF"
+!$G1_IV  = "#E6F7FF"
+!$G1_B   = "#4A5F9E"
+
+!$G2_I   = "#66C6C1"
+!$G2_II  = "#9EDDD1"
+!$G2_III = "#CAEADF"
+!$G2_IV  = "#E9FFF7"
+!$G2_B   = "#2E7F7B"
+
+!$G3_I   = "#FFDF5A"
+!$G3_II  = "#FFE885"
+!$G3_III = "#FFF4C7"
+!$G3_IV  = "#FFFBEB"
+!$G3_B   = "#B38F00"
+
+!$G4_I   = "#F28D79"
+!$G4_II  = "#F2AA9C"
+!$G4_III = "#F9D9C7"
+!$G4_IV  = "#FFEED4"
+!$G4_B   = "#A8442F"
+
+!$G5_I   = "#E068B5"
+!$G5_II  = "#E086C0"
+!$G5_III = "#EFB1D0"
+!$G5_IV  = "#FCDEDE"
+!$G5_B   = "#93326E"
+
+!$G6_I   = "#C2C3C8"
+!$G6_II  = "#E7E7E7"
+!$G6_B   = "#6E7075"
+
+!$INK    = "#1A2233"
+!$INK_MUTED = "#4A5468"
+
+' -------------------------------------------------- base C4 notation --------
+' Roles, per the semantic-by-role mapping:
+'   G1 blue    in-scope system, containers, components
+'   G2 teal    data stores and persistence
+'   G3 yellow  queues, events, integration
+'   G4 coral   external systems and third parties
+'   G5 magenta governance, security, identity
+'   G6 grey    infrastructure and deployment nodes
+
+' NOTE — C4-PlantUML accepts exactly ten element style names. There is no
+' "container_db" or "system_queue": the Db and Queue macros change an element's
+' SHAPE, not its colour, and they inherit the base type's palette. Passing an
+' invented name here fails SILENTLY — no error, the element just stays the base
+' colour. That is why data stores and queues must carry a $tags= value instead
+' (see the tag rule below); it is the only way to colour them.
+
+UpdateElementStyle("person",             $bgColor=$G1_II, $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_person",    $bgColor=$G4_II, $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("system",             $bgColor=$G1_I,  $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_system",    $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("container",          $bgColor=$G1_I,  $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_container", $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("component",          $bgColor=$G1_II, $fontColor=$INK, $borderColor=$G1_B)
+UpdateElementStyle("external_component", $bgColor=$G4_II, $fontColor=$INK, $borderColor=$G4_B)
+UpdateElementStyle("node",               $bgColor=$G6_II, $fontColor=$INK, $borderColor=$G6_B)
+UpdateElementStyle("boundary",           $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G6_B)
+
+' Boundaries use their own procedure and their own three names.
+UpdateBoundaryStyle("enterprise", $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G6_B)
+UpdateBoundaryStyle("system",     $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G1_B)
+UpdateBoundaryStyle("container",  $bgColor="#FFFFFF", $fontColor=$INK_MUTED, $borderColor=$G1_B)
+
+' --------------------------------------------------------- semantic tags ----
+' TAG RULE — every ...Db() element takes $tags="datastore" and every ...Queue()
+' element takes $tags="integration". Without the tag they render in the base
+' blue and the palette's meaning collapses. Beyond that, reach for a tag when an
+' element's role differs from what its C4 type implies — e.g. a Container that
+' is really a security control. Tags carry legendText so the diagram key that
+' c4model.com requires explains itself.
+
+AddElementTag("datastore",  $bgColor=$G2_I,  $fontColor=$INK, $borderColor=$G2_B, $legendText="Data store / persistence")
+AddElementTag("integration",$bgColor=$G3_I,  $fontColor=$INK, $borderColor=$G3_B, $legendText="Queue, event or integration surface")
+AddElementTag("external",   $bgColor=$G4_I,  $fontColor=$INK, $borderColor=$G4_B, $legendText="External system or third party")
+AddElementTag("governance", $bgColor=$G5_I,  $fontColor=$INK, $borderColor=$G5_B, $legendText="Governance, security or identity")
+AddElementTag("infra",      $bgColor=$G6_I,  $fontColor=$INK, $borderColor=$G6_B, $legendText="Infrastructure / deployment")
+AddElementTag("deprecated", $bgColor=$G6_II, $fontColor=$INK_MUTED, $borderColor=$G6_B, $borderStyle=DashedLine(), $legendText="Deprecated / being retired")
+AddElementTag("planned",    $bgColor=$G1_IV, $fontColor=$INK_MUTED, $borderColor=$G1_B, $borderStyle=DashedLine(), $legendText="Planned / not yet built")
+' "planned" means not yet — "excluded" means never, by decision. Do not reach
+' for planned when the architecture deliberately refuses the integration: that
+' turns a standing constraint into a backlog item and misstates the design.
+AddElementTag("excluded",   $bgColor=$G6_II, $fontColor=$INK_MUTED, $borderColor=$G6_B, $borderStyle=DottedLine(), $legendText="Deliberately not integrated - a decision, not a gap")
+
+' ---------------------------------------------------- relationship tags -----
+AddRelTag("async",    $textColor=$INK_MUTED, $lineColor=$G3_B, $lineStyle=DashedLine(), $legendText="Asynchronous / event-driven")
+AddRelTag("sync",     $textColor=$INK_MUTED, $lineColor=$G1_B, $legendText="Synchronous request/response")
+AddRelTag("data",     $textColor=$INK_MUTED, $lineColor=$G2_B, $legendText="Bulk or batch data movement")
+AddRelTag("govern",   $textColor=$G5_B,      $lineColor=$G5_B, $lineStyle=DottedLine(), $legendText="Policy / governance control")
+AddRelTag("external", $textColor=$INK_MUTED, $lineColor=$G4_B, $legendText="Crosses the system boundary")
+
+' -------------------------------------------------------------- canvas ------
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontColor $INK
+skinparam ArrowFontColor $INK_MUTED
+skinparam nodesep 12
+skinparam ranksep 45
+
+title Container diagram for SPEC-002: public and private boundary
+
+Person_Ext(maint, "Human maintainer", "Approves publication; corrections and tombstones supersede, never rewrite, prior artifacts.")
+System_Ext(github, "GitHub and GitHub Actions", "Hosts the public repository and runs the export check in CI.", $tags="external")
+
+System_Boundary(private_cp, "Private control plane (gitignored local roots, never published)") {
+  ContainerDb(private_src, "Private source records", "Local files (researcher/exports/private/)", "Operational, human, restricted-source and secret-reference records. Source bytes are pinned by the plan.", $tags="datastore")
+  ContainerDb(private_plan, "Private plans and receipts", "JSON (private root)", "Immutable source-bound plans and render receipts. Hold private input digests, which never reach public manifests.", $tags="datastore")
+}
+
+System_Boundary(spec002, "SPEC-002 Public export boundary (public repository)") {
+  Container(export_cli, "Export CLI", "Python 3 (validate_export.py, export_policy.py)", "plan creates a source-bound plan, render projects into fresh staging with a new identity, check verifies manifest closure, digests, policy pins, schemas and supported detectors without private access. Unknown classes, kinds, transforms, fields, destinations and files deny.", $tags="governance")
+  ContainerDb(export_policy, "Export policy store", "YAML and JSON Schema (governance/)", "export-policy.yaml: classifications, retention defaults, routes, registered transforms, public fields and correction rules. Allowlist only.", $tags="datastore")
+  ContainerDb(export_schemas, "Export record schemas", "JSON Schema (researcher/exports/schemas/)", "Bootstrap request, plan and manifest contract. Registered by SPEC-003.", $tags="datastore")
+  ContainerDb(staging, "Public staging tree", "Files (researcher/exports/staging/)", "Fresh tree made visible only after complete-tree validation: no symlinks, traversal, collisions, extras or missing outputs.", $tags="datastore")
+  ContainerDb(examples, "Committed export examples", "Markdown and JSON (researcher/exports/examples/)", "restricted-citation-v1: citation metadata from a restricted source, validated in CI.", $tags="datastore")
+}
+
+Rel(maint, export_cli, "Runs plan and render with --private-root", "CLI")
+Rel(export_cli, private_src, "Reads exact pinned bytes from", "File I/O", $tags="data")
+Rel(export_cli, private_plan, "Writes plans and receipts to", "File I/O", $tags="data")
+Rel(export_cli, export_policy, "Loads allowlisted routes from", "File I/O", $tags="govern")
+Rel(export_cli, export_schemas, "Validates records against", "File I/O", $tags="data")
+Rel(export_cli, staging, "Renders and validates a projection in", "File I/O", $tags="data")
+Rel(maint, examples, "Commits reviewed projections to", "Git")
+Rel(github, export_cli, "Runs check on committed examples", "validate.yml", $tags="govern")
+Rel(export_cli, examples, "Verifies closure and digests of", "File I/O", $tags="data")
+
+SHOW_LEGEND()
+@enduml
